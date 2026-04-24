@@ -1,0 +1,48 @@
+syntax = "proto3";
+
+package inference.v1;
+
+// ── Request / Response ────────────────────────────────────────────────────────
+
+message InferenceRequest {
+  string model_id   = 1;
+  repeated float inputs = 2;
+  int32  batch_size = 3;
+  map<string, string> metadata = 4;
+}
+
+message InferenceResponse {
+  repeated float outputs  = 1;
+  float   latency_ms      = 2;
+  string  model_id        = 3;
+  bool    success         = 4;
+  string  error_message   = 5;
+}
+
+// ── Model metadata ────────────────────────────────────────────────────────────
+
+message ModelInfo {
+  string model_id          = 1;
+  string version           = 2;
+  repeated int32 input_shape  = 3;
+  repeated int32 output_shape = 4;
+  string framework         = 5;
+}
+
+// ── Health ────────────────────────────────────────────────────────────────────
+
+message HealthRequest {}
+
+message HealthResponse {
+  bool  healthy        = 1;
+  int32 models_loaded  = 2;
+  float uptime_seconds = 3;
+}
+
+// ── Service contract (implemented over JSON/HTTP in server/server.py) ─────────
+
+service InferenceService {
+  rpc Predict       (InferenceRequest) returns (InferenceResponse);
+  rpc GetModelInfo  (ModelInfo)        returns (ModelInfo);
+  rpc HealthCheck   (HealthRequest)    returns (HealthResponse);
+}
